@@ -40,6 +40,7 @@ import Data.Text qualified as T
 import Data.Text.Lazy qualified as TL
 import Data.Text.Lazy.Builder qualified as TLB
 import Text.Megaparsec.Pos (Pos, mkPos, pos1, unPos)
+
 import Text.Mustache.Type (Key, MustacheWarning, Node, PName)
 
 -- | The 'R' monad supports printing with some helpful functionality to deal
@@ -153,7 +154,8 @@ txt policy t = R $ do
                   else mkPos (unPos (scColumn sc') + T.length indentedLine)
            in sc'
                 { scColumn = newColumn,
-                  scBeginningOfLine = T.null indentedLine && scBeginningOfLine sc',
+                  scBeginningOfLine =
+                    T.null indentedLine && scBeginningOfLine sc',
                   scBuilder = scBuilder sc' <> TLB.fromText indentedLine
                 }
         go _ [] sc' = sc'

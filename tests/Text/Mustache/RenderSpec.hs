@@ -11,6 +11,7 @@ import Data.Map qualified as M
 import Data.Text (Text)
 import Test.Hspec
 import Text.Megaparsec
+
 import Text.Mustache.Render
 import Text.Mustache.Type
 
@@ -88,7 +89,9 @@ spec = describe "renderMustache" $ do
           `shouldBe` "brrbrr"
       context "when the key is a list of objects"
         $ it "renders the section many times changing context"
-        $ r nodes (object ["foo" .= [object ["bar" .= x] | x <- [1 .. 4] :: [Int]]])
+        $ r
+          nodes
+          (object ["foo" .= [object ["bar" .= x] | x <- [1 .. 4] :: [Int]]])
           `shouldBe` "1*2*3*4*"
       context "when the key is a number" $ do
         it "renders the section" $

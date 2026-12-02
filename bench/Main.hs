@@ -9,6 +9,7 @@ import Data.Aeson
 import Data.Text (Text)
 import Data.Text.IO qualified as T
 import Text.Megaparsec
+
 import Text.Mustache.Compile
 import Text.Mustache.Parser
 import Text.Mustache.Render
@@ -112,7 +113,9 @@ bparser :: String -> FilePath -> Benchmark
 bparser desc path =
   env
     (T.readFile path)
-    (bench desc . nf (either (error . errorBundlePretty) id . parseMustache path))
+    ( bench desc
+        . nf (either (error . errorBundlePretty) id . parseMustache path)
+    )
 
 brender :: String -> FilePath -> Value -> Benchmark
 brender desc path value =

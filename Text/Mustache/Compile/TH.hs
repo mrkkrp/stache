@@ -30,6 +30,7 @@ import Language.Haskell.TH hiding (Dec)
 import Language.Haskell.TH.Quote (QuasiQuoter (..))
 import Language.Haskell.TH.Syntax (addDependentFile, lift)
 import System.Directory
+
 import Text.Mustache.Compile qualified as C
 import Text.Mustache.Type
 

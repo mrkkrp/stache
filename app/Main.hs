@@ -15,10 +15,11 @@ import Data.Version (showVersion)
 import Data.Yaml qualified as Yaml
 import Development.GitRev
 import Options.Applicative
-import Paths_stache (version)
 import System.Exit (exitFailure)
 import System.FilePath (takeExtension)
 import System.IO (hPutStrLn, stderr)
+
+import Paths_stache (version)
 import Text.Mustache
 
 main :: IO ()

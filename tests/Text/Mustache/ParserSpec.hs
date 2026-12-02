@@ -9,6 +9,7 @@ where
 import Test.Hspec
 import Test.Hspec.Megaparsec
 import Text.Megaparsec
+
 import Text.Mustache.Parser
 import Text.Mustache.Type
 
@@ -33,7 +34,8 @@ spec = describe "parseMustache" $ do
       it "parses escaped {{ nested.variable }}" $
         p "{{ a.b }}" `shouldParse` [EscapedVar (Key ["a", "b"])]
       it "parses escaped {{ nested . variable . with . spaces }}" $
-        p "{{   a . b . c   }}" `shouldParse` [EscapedVar (Key ["a ", " b ", " c"])]
+        p "{{   a . b . c   }}"
+          `shouldParse` [EscapedVar (Key ["a ", " b ", " c"])]
     context "without white space" $ do
       it "parses escaped {{variable}}" $
         p "{{name}}" `shouldParse` [EscapedVar (key "name")]
@@ -63,7 +65,10 @@ spec = describe "parseMustache" $ do
         `shouldParse` [InvertedSection (key "section") []]
     it "parses non-empty inverted section" $
       p "{{^ section }}No one here?!\n{{/section}}"
-        `shouldParse` [InvertedSection (key "section") [TextBlock "No one here?!\n"]]
+        `shouldParse` [ InvertedSection
+                          (key "section")
+                          [TextBlock "No one here?!\n"]
+                      ]
   context "when parsing a partial" $ do
     it "parses a partial with white space" $
       p "{{> that-s_my-partial }}"
@@ -94,7 +99,10 @@ spec = describe "parseMustache" $ do
     let keyConstErr = "key-constituent characters"
     it "rejects unclosed tags" $ do
       let s = "{{ name "
-      p s `shouldFailWith` err 8 (ueof <> etoks "}}" <> etok '.' <> elabel keyConstErr)
+      p s
+        `shouldFailWith` err
+          8
+          (ueof <> etoks "}}" <> etok '.' <> elabel keyConstErr)
     it "rejects il-formed expressions" $ do
       let s = "{{ foo..bar }}"
       p s `shouldFailWith` err 7 (utoks "." <> elabel keyConstErr)

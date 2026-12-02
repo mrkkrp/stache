@@ -27,6 +27,7 @@ import Data.Void
 import Text.Megaparsec
 import Text.Megaparsec.Char
 import Text.Megaparsec.Char.Lexer qualified as L
+
 import Text.Mustache.Type
 
 ----------------------------------------------------------------------------

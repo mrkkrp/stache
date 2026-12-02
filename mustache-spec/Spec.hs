@@ -16,6 +16,7 @@ import Data.Text.Lazy qualified as TL
 import Data.Yaml
 import Test.Hspec
 import Text.Megaparsec
+
 import Text.Mustache
 import Text.Mustache.Parser
 
@@ -84,5 +85,6 @@ specData aspect bytes = describe aspect $ do
                   Left perr -> handleError perr >> undefined
                   Right ns -> return (pname, ns)
               let ps2 = M.fromList ps1 `M.union` templateCache
-              TL.toStrict (renderMustache (Template templateActual ps2) testData)
+              TL.toStrict
+                (renderMustache (Template templateActual ps2) testData)
                 `shouldBe` testExpected

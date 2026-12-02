@@ -10,6 +10,7 @@ where
 
 import Data.Map qualified as M
 import Test.Hspec
+
 import Text.Mustache.Compile.TH qualified as TH
 import Text.Mustache.Type
 

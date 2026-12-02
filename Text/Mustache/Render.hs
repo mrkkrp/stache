@@ -31,6 +31,7 @@ import Data.Text.Lazy qualified as TL
 import Data.Text.Lazy.Builder qualified as TLB
 import Data.Text.Lazy.Encoding qualified as TL
 import Data.Vector qualified as V
+
 import Text.Mustache.Render.Internal
 import Text.Mustache.Type
 

@@ -1,9 +1,9 @@
 # Stache
 
+[![License BSD3](https://img.shields.io/badge/license-BSD3-brightgreen.svg)](https://opensource.org/licenses/BSD-3-Clause)
 [![Hackage](https://img.shields.io/hackage/v/stache.svg?style=flat)](https://hackage.haskell.org/package/stache)
-[![Stackage Nightly](http://stackage.org/package/stache/badge/nightly)](http://stackage.org/nightly/package/stache)
-[![Stackage LTS](http://stackage.org/package/stache/badge/lts)](http://stackage.org/lts/package/stache)
-[![CI](https://github.com/stackbuilders/stache/actions/workflows/ci.yaml/badge.svg)](https://github.com/mrkkrp/stache/actions/workflows/ci.yaml)
+[![Stackage Nightly](https://www.stackage.org/package/stache/badge/nightly)](https://www.stackage.org/nightly/package/stache)
+[![Stackage LTS](https://www.stackage.org/package/stache/badge/lts)](https://www.stackage.org/lts/package/stache)
 
 This is a Haskell implementation of Mustache templates. The implementation
 conforms to version 1.1.3 of the official [Mustache

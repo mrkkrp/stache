@@ -1,4 +1,4 @@
-## Unreleased
+## Stache 2.5.0
 
 * Parsing and rendering retire about half as many instructions and
   allocate about a third as much memory. [PR

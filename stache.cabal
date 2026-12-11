@@ -104,16 +104,23 @@ test-suite tests
   hs-source-dirs: tests
   other-modules:
     Text.Mustache.Compile.THSpec
+    Text.Mustache.CompileSpec
+    Text.Mustache.Fixtures
     Text.Mustache.ParserSpec
     Text.Mustache.RenderSpec
     Text.Mustache.TypeSpec
 
   build-depends:
     containers >=0.5 && <0.9,
+    deepseq >=1.4 && <1.6,
+    directory >=1.2 && <1.4,
+    filepath >=1.2 && <1.6,
     hspec >=2 && <3,
     hspec-megaparsec >=2 && <3,
     megaparsec >=7 && <10,
     stache,
+    template-haskell >=2.11 && <2.25,
+    temporary >=1.1 && <1.4,
     text >=1.2 && <2.2,
 
 test-suite mustache-spec

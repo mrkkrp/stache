@@ -79,6 +79,12 @@ spec = describe "parseMustache" $ do
     it "handles indented partial correctly" $
       p "   {{> next_one }}"
         `shouldParse` [Partial "next_one" (Just $ mkPos 4)]
+    it "parses a partial with a dotted name" $
+      p "{{> path.to.partial }}"
+        `shouldParse` [Partial "path.to.partial" (Just $ mkPos 1)]
+    it "parses an inline partial" $
+      p "Before {{> partial }}"
+        `shouldParse` [TextBlock "Before ", Partial "partial" Nothing]
   context "when running into delimiter change" $ do
     it "has effect" $
       p "{{=<< >>=}}<<var>>{{var}}"
@@ -107,4 +113,33 @@ spec = describe "parseMustache" $ do
       let s = "{{ foo..bar }}"
       p s `shouldFailWith` err 7 (utoks "." <> elabel keyConstErr)
     it "rejects unclosed sections" $
-      p `shouldFailOn` "{{#foo}} bar "
+      p "{{#foo}} bar "
+        `shouldFailWith` err
+          13
+          ( ueof
+              <> etoks "{{"
+              <> etoks "{{{"
+              <> etoks "{{!"
+              <> etoks "{{#"
+              <> etoks "{{&"
+              <> etoks "{{/"
+              <> etoks "{{="
+              <> etoks "{{>"
+              <> etoks "{{^"
+              <> etok '{'
+              <> elabel "end of line"
+              <> elabel "text char"
+          )
+    it "rejects mismatched closing tags" $
+      p "{{#foo}}{{/bar}}"
+        `shouldFailWith` err 11 (utoks "bar" <> etoks "foo")
+    it "rejects unclosed comments" $
+      p "{{! never closed"
+        `shouldFailWith` err 16 (ueof <> etoks "}}" <> elabel "character")
+    it "rejects empty delimiters" $
+      p "{{= =}}" `shouldFailWith` err 4 (utok '=' <> elabel "delimiter")
+    it "rejects unclosed delimiter changes" $
+      p "{{=<% %>"
+        `shouldFailWith` err
+          8
+          (ueof <> etoks "=}}" <> elabel "delimiter char")

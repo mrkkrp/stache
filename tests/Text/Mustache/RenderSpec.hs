@@ -48,6 +48,22 @@ spec = describe "renderMustache" $ do
       $ it "generates correct warning"
       $ w [EscapedVar (key "foo")] (object ["foo" .= object []])
         `shouldBe` [MustacheDirectlyRenderedValue (key "foo")]
+    context "when variable is an array" $ do
+      it "renders it as JSON" $
+        r [EscapedVar (key "foo")] (object ["foo" .= [1, 2, 3 :: Int]])
+          `shouldBe` "[1,2,3]"
+      it "generates correct warning" $
+        w [EscapedVar (key "foo")] (object ["foo" .= [1, 2, 3 :: Int]])
+          `shouldBe` [MustacheDirectlyRenderedValue (key "foo")]
+    context "when unescaped variable is an object" $ do
+      it "renders it as JSON" $
+        r
+          [UnescapedVar (key "foo")]
+          (object ["foo" .= object ["bar" .= True]])
+          `shouldBe` "{\"bar\":true}"
+      it "generates correct warning" $
+        w [UnescapedVar (key "foo")] (object ["foo" .= object []])
+          `shouldBe` [MustacheDirectlyRenderedValue (key "foo")]
   context "when rendering a section" $ do
     let nodes = [Section (key "foo") [UnescapedVar (key "bar"), TextBlock "*"]]
     context "when the key is not present" $ do

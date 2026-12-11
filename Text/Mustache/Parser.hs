@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 -- |
@@ -46,14 +47,42 @@ parseMustache =
     evalStateT (pMustache eof) (St "{{" "}}" 0)
 
 pMustache :: Parser () -> Parser [Node]
-pMustache = fmap catMaybes . manyTill (choice alts)
+pMustache end = catMaybes <$> go
   where
+    -- Where only a text block or only an empty line can follow, it consumes
+    -- input, so neither the end nor the other alternatives can affect the
+    -- result or the errors and they are not tried.
+    go =
+      pAhead >>= \case
+        AheadText -> (:) . Just <$> pTextBlock <*> go
+        AheadNewline -> (:) . Just <$> pEmptyLnTextBlock <*> go
+        AheadOther -> ([] <$ end) <|> ((:) <$> pNode <*> go)
+    -- After the opening delimiter, the next character selects the one
+    -- alternative that can consume input, while the alternatives before it
+    -- fail without consuming any and so do not affect the errors.
+    pNode = do
+      start <- gets openingDel
+      input <- getInput
+      case T.stripPrefix start input >>= T.uncons of
+        Nothing -> choice alts
+        Just (c, _) -> case c of
+          '!' -> Nothing <$ withStandalone pComment
+          '#' -> Just <$> pSection "#" Section
+          '^' -> Just <$> pSection "^" InvertedSection
+          '>' -> Just <$> (pStandalone (pPartial Just) <|> pInlinePartial)
+          '=' -> Nothing <$ withStandalone pSetDelimiters
+          '&' -> Just <$> pUnescapedVariable
+          '{' -> Just <$> pUnescapedSpecial
+          _ -> Just <$> pEscapedVariable
+    -- Every alternative stays here, although some cannot succeed where
+    -- the dispatch above leaves off, because at the end of the input the
+    -- error lists what each of them expects.
     alts =
       [ Nothing <$ withStandalone pComment,
         Just <$> pSection "#" Section,
         Just <$> pSection "^" InvertedSection,
         Just <$> pStandalone (pPartial Just),
-        Just <$> pPartial (const Nothing),
+        Just <$> pInlinePartial,
         Nothing <$ withStandalone pSetDelimiters,
         Just <$> pUnescapedVariable,
         Just <$> pUnescapedSpecial,
@@ -61,7 +90,25 @@ pMustache = fmap catMaybes . manyTill (choice alts)
         Just <$> pTextBlock,
         Just <$> pEmptyLnTextBlock
       ]
+    pInlinePartial = pPartial (const Nothing)
 {-# INLINE pMustache #-}
+
+-- | Classify the next character of the input. Only a text block can begin
+-- with a character that is not the first character of the opening
+-- delimiter, not a newline, and not white space at the beginning of a
+-- line, where a standalone tag may follow it.
+pAhead :: Parser Ahead
+pAhead = do
+  start <- gets openingDel
+  bol <- (==) <$> getOffset <*> gets newlineOffset
+  input <- getInput
+  return $ case T.uncons input of
+    Nothing -> AheadOther
+    Just (c, _)
+      | c == '\n' -> AheadNewline
+      | c == T.head start || (bol && (c == ' ' || c == '\t')) -> AheadOther
+      | otherwise -> AheadText
+{-# INLINE pAhead #-}
 
 pEmptyLnTextBlock :: Parser Node
 pEmptyLnTextBlock = TextBlock <$> eol'
@@ -199,6 +246,15 @@ data St = St
     -- | The offset at which last newline character was parsed
     newlineOffset :: !Int
   }
+
+-- | What the next character of the input lets begin.
+data Ahead
+  = -- | Only a text block
+    AheadText
+  | -- | Only an empty line
+    AheadNewline
+  | -- | A tag, the end of the input, or anything else
+    AheadOther
 
 ----------------------------------------------------------------------------
 -- Lexer helpers and other

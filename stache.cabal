@@ -16,6 +16,10 @@ synopsis: Mustache templates for Haskell
 description: Mustache templates for Haskell.
 category: Text
 build-type: Simple
+extra-source-files:
+  bench/bench.record
+  bench/invalid.mustache
+
 data-files:
   bench-data/*.mustache
   specification/*.yml
@@ -40,7 +44,9 @@ common shared
     aeson >=2 && <3,
     base >=4.15 && <5,
 
-  ghc-options: -Wall
+  ghc-options:
+    -O2
+    -Wall
 
   if flag(dev)
     ghc-options:
@@ -50,8 +56,6 @@ common shared
       -Wunused-packages
       -haddock
       -Winvalid-haddock
-  else
-    ghc-options: -O2
 
 library
   import: shared
@@ -132,9 +136,23 @@ benchmark bench
   type: exitcode-stdio-1.0
   main-is: Main.hs
   hs-source-dirs: bench
+  other-modules:
+    Bench.Compile
+    Bench.Parser
+    Bench.Render
+    Bench.TH
+    Bench.Type
+    Bench.Utils
+
   build-depends:
-    criterion >=0.6.2.1 && <1.7,
     deepseq >=1.4 && <1.6,
+    filepath >=1.2 && <1.6,
+    lynceus >=0.0.1 && <0.1,
     megaparsec >=7 && <10,
     stache,
+    template-haskell >=2.11 && <2.25,
     text >=1.2 && <2.2,
+
+  ghc-options:
+    -rtsopts
+    "-with-rtsopts=-A1g -O1g -C1000 -T"

@@ -1,0 +1,97 @@
+# The benchmark record. Run with LYNCEUS_ACCEPT=1 to overwrite.
+#
+# compiler    The compiler the benchmarks were built with, which what
+#             they allocate depends on.
+# processor   The processor the instructions were counted on, which
+#             how many there are depends on, or none.
+#
+# Every other line is a benchmark:
+#
+# group         The group of the benchmark.
+# allocated     The bytes it allocates.
+# instructions  The instructions it retires in user space, or - where
+#               they were not counted.
+# benchmark     The name of the benchmark.
+
+compiler ghc 9.14.2
+processor AMD Ryzen AI 9 HX 370 w/ Radeon 890M
+
+# group      allocated  instructions  benchmark
+compile        2237896       2368417  compileMustacheFile
+compile          98896        107696  compileMustacheFile failure
+compile       19884112      19113442  compileMustacheText
+compile        6054832       6488896  compileMustacheText failure
+compile         246432        603457  isMustacheFile
+parser         9765632       9514512  CRLF
+parser         2712032       3099232  braces
+parser         4889632       4759372  comment
+parser        36581632      37267261  comprehensive
+parser         4436832       4552284  dotted name
+parser         2444832       2540941  dotted partial
+parser         5893632       5556344  dotted section
+parser         9134432       7824902  empty lines
+parser         5708032       5250484  escaped variable
+parser         7146432       6677361  implicit iterator
+parser         5220032       4466956  implicit section
+parser         5807232       5561835  inverted section
+parser         4002432       4174710  mismatched section
+parser         2481632       2452764  missing delimiters
+parser         4165632       4123407  missing key
+parser         8233632       7537564  nested sections
+parser         5372832       5082548  partial
+parser         5476832       5265320  section
+parser        11229632      10146523  set delimiters
+parser         5784832       5418220  spaced variable
+parser         6604032       6667094  standalone comment
+parser         7276832       7015286  standalone partial
+parser        16150432      15790543  standalone sections
+parser        11754432      10761789  standalone set delimiters
+parser         9767232      10051476  text
+parser         5632832       5186579  triple mustache
+parser         3340032       3311216  unclosed comment
+parser         7052032       8817111  unclosed section
+parser         3177632       3171218  unclosed set delimiters
+parser         5529632       5040101  unescaped variable
+render          208800        428384  blank sections
+render         3477952       3087466  complex values
+render        12866360      11965574  comprehensive from directory
+render          200800        295271  context precedence
+render          716000       1054530  context stack
+render          530400        780769  dotted names
+render          774400       1259026  escaped
+render        36003680      23666289  implicit iterator
+render          524000        894187  inverted sections
+render        19863072      17404573  list
+render          304000        444333  missing partial
+render           55200         61349  missing template
+render          565312        873725  missing values
+render          911200       1355417  nested partials
+render         1111184       1044967  object section
+render          511200        746911  partial
+render         4201632       5926963  partial from directory
+render         2471968       1934541  scalars
+render          874400       1319621  standalone partial
+render         1947200       2989357  standalone sections
+render          412800        530731  text
+render          502400        728271  truthy sections
+render          338400        482542  unescaped
+th             8804000      21570171  Key lift
+th             8804000      21570363  Key liftTyped
+th            23579040      55000383  Node lift
+th            23579040      55000864  Node liftTyped
+th             4975200      11334965  PName lift
+th             4975200      11335060  PName liftTyped
+th            45764560     108722079  Template lift
+th            45764560     108723134  Template liftTyped
+th             6717072      13389152  compileMustacheText
+th             6881520      13656832  mustache
+type             30752        297129  Eq
+type           2874232       3744711  Exception
+type             60032        201096  IsString
+type                32         20403  NFData Key
+type                32          5903  NFData PName
+type             73760        330618  Ord
+type            796032       2478891  Semigroup
+type           4475632       5015778  Show
+type            991232       1022696  displayMustacheWarning
+type             57632        134054  showKey

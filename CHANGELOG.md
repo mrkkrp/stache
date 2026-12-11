@@ -1,3 +1,9 @@
+## Unreleased
+
+* Parsing and rendering retire about half as many instructions and
+  allocate about a third as much memory. [PR
+  136](https://github.com/mrkkrp/stache/pull/136).
+
 ## Stache 2.4.0
 
 * Fix indentation inheritance in partials. [Issue

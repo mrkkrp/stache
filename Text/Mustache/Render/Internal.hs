@@ -63,9 +63,7 @@ data RC = RC
 
 -- | The state context of 'R'.
 data SC = SC
-  { -- | Index of the next column to render
-    scColumn :: !Pos,
-    -- | Are we at the beginning of a newline?
+  { -- | Are we at the beginning of a newline?
     scBeginningOfLine :: !Bool,
     -- | Mustache warnings
     scWarnings :: [MustacheWarning] -> [MustacheWarning],
@@ -101,8 +99,7 @@ runR (R m) v cache = (scWarnings s [], TLB.toLazyText (scBuilder s))
         }
     sc =
       SC
-        { scColumn = pos1,
-          scBeginningOfLine = True,
+        { scBeginningOfLine = True,
           scWarnings = id,
           scBuilder = mempty
         }
@@ -124,62 +121,56 @@ txt _ "" = R $ do
       then
         let indentText = T.replicate (unPos indent - 1) " "
          in sc
-              { scColumn = mkPos (unPos indent),
-                scBeginningOfLine = False,
+              { scBeginningOfLine = False,
                 scBuilder = scBuilder sc <> TLB.fromText indentText
               }
       else sc
 txt policy t = R $ do
   indent <- asks rcIndent
   modify' $ \sc ->
-    let processLine isFirstLine line sc' =
-          let shouldIndent = case policy of
-                IndentEveryLine ->
-                  scBeginningOfLine sc'
-                    && not (T.null line)
-                    && indent > pos1
-                IndentOnlyFirstLine ->
-                  isFirstLine
-                    && scBeginningOfLine sc'
-                    && not (T.null line)
-                    && indent > pos1
-              indentText =
-                if shouldIndent
-                  then T.replicate (unPos indent - 1) " "
-                  else T.empty
-              indentedLine = indentText <> line
-              newColumn =
-                if T.null indentedLine
-                  then scColumn sc'
-                  else mkPos (unPos (scColumn sc') + T.length indentedLine)
-           in sc'
-                { scColumn = newColumn,
-                  scBeginningOfLine =
-                    T.null indentedLine && scBeginningOfLine sc',
-                  scBuilder = scBuilder sc' <> TLB.fromText indentedLine
-                }
-        go _ [] sc' = sc'
-        go isFirst [line] sc' = processLine isFirst line sc'
-        go isFirst (line : rest) sc' =
-          let sc'' = processLine isFirst line sc'
-              sc''' =
-                sc''
-                  { scColumn = pos1,
-                    scBeginningOfLine = True,
-                    scBuilder = scBuilder sc'' <> TLB.singleton '\n'
+    if indent == pos1
+      then
+        sc
+          { scBeginningOfLine = T.last t == '\n',
+            scBuilder = scBuilder sc <> TLB.fromText t
+          }
+      else
+        let indentText = T.replicate (unPos indent - 1) " "
+            processLine isFirstLine line sc' =
+              let shouldIndent = case policy of
+                    IndentEveryLine ->
+                      scBeginningOfLine sc' && not (T.null line)
+                    IndentOnlyFirstLine ->
+                      isFirstLine
+                        && scBeginningOfLine sc'
+                        && not (T.null line)
+                  indentedLine =
+                    if shouldIndent
+                      then indentText <> line
+                      else line
+               in sc'
+                    { scBeginningOfLine =
+                        T.null indentedLine && scBeginningOfLine sc',
+                      scBuilder = scBuilder sc' <> TLB.fromText indentedLine
+                    }
+            go _ [] sc' = sc'
+            go isFirst [line] sc' = processLine isFirst line sc'
+            go isFirst (line : rest) sc' =
+              let sc'' = processLine isFirst line sc'
+                  sc''' =
+                    sc''
+                      { scBeginningOfLine = True,
+                        scBuilder = scBuilder sc'' <> TLB.singleton '\n'
+                      }
+               in go False rest sc'''
+            afterLines = go True (T.lines t) sc
+         in if T.last t == '\n'
+              then
+                afterLines
+                  { scBeginningOfLine = True,
+                    scBuilder = scBuilder afterLines <> TLB.singleton '\n'
                   }
-           in go False rest sc'''
-        lines' = T.lines t
-        endsWithNewline = not (T.null t) && T.last t == '\n'
-        processedState = go True lines' sc
-     in if endsWithNewline
-          then
-            processedState
-              { scColumn = pos1,
-                scBeginningOfLine = True,
-                scBuilder = scBuilder processedState <> TLB.singleton '\n'
-              }
-          else processedState
+              else afterLines
 
 -- | Increment the indentation level by the given amount.
 incrementIndentBy :: Pos -> R a -> R a

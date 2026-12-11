@@ -22,14 +22,16 @@ import Control.Monad (forM_, unless, when)
 import Data.Aeson hiding (Key)
 import Data.Aeson.Key qualified as Aeson.Key
 import Data.Aeson.KeyMap qualified as Aeson.KeyMap
+import Data.ByteString.Builder.Extra qualified as BB
+import Data.ByteString.Lazy qualified as BL
 import Data.Foldable (asum)
 import Data.List (tails)
 import Data.List.NonEmpty qualified as NE
 import Data.Text (Text)
 import Data.Text qualified as T
+import Data.Text.Encoding qualified as TE
 import Data.Text.Lazy qualified as TL
 import Data.Text.Lazy.Builder qualified as TLB
-import Data.Text.Lazy.Encoding qualified as TL
 import Data.Vector qualified as V
 
 import Text.Mustache.Render.Internal
@@ -147,22 +149,38 @@ renderValue k v =
     String str -> return str
     Object _ -> do
       addWarning (MustacheDirectlyRenderedValue k)
-      return $ TL.toStrict $ TL.decodeUtf8 $ encode v
+      return (encodeText v)
     Array _ -> do
       addWarning (MustacheDirectlyRenderedValue k)
-      return $ TL.toStrict $ TL.decodeUtf8 $ encode v
-    _ -> return $ TL.toStrict $ TL.decodeUtf8 $ encode v
+      return (encodeText v)
+    _ -> return (encodeText v)
 
--- | Escape HTML represented as strict 'Text' in a single pass.
+-- | Encode a 'Value' as JSON, starting with a buffer that suits scalars
+-- rather than the default one of several kilobytes.
+encodeText :: Value -> Text
+encodeText =
+  TE.decodeUtf8
+    . BL.toStrict
+    . BB.toLazyByteStringWith (BB.untrimmedStrategy 64 BB.smallChunkSize) ""
+    . fromEncoding
+    . toEncoding
+
+-- | Escape HTML represented as strict 'Text', copying the runs of
+-- characters that need no escaping as they are.
 escapeHtml :: Text -> Text
-escapeHtml = TL.toStrict . TLB.toLazyText . T.foldl' escapeChar mempty
+escapeHtml t
+  | T.any isSpecial t = TL.toStrict (TLB.toLazyText (go t))
+  | otherwise = t
   where
-    escapeChar :: TLB.Builder -> Char -> TLB.Builder
-    escapeChar acc c =
-      acc <> case c of
-        '&' -> TLB.fromText "&amp;"
-        '<' -> TLB.fromText "&lt;"
-        '>' -> TLB.fromText "&gt;"
-        '"' -> TLB.fromText "&quot;"
-        '\'' -> TLB.fromText "&#39;"
-        _ -> TLB.singleton c
+    go s =
+      let (plain, rest) = T.break isSpecial s
+       in TLB.fromText plain <> case T.uncons rest of
+            Nothing -> mempty
+            Just (c, rest') -> escapeChar c <> go rest'
+    isSpecial c = c == '&' || c == '<' || c == '>' || c == '"' || c == '\''
+    escapeChar c = case c of
+      '&' -> "&amp;"
+      '<' -> "&lt;"
+      '>' -> "&gt;"
+      '"' -> "&quot;"
+      _ -> "&#39;"

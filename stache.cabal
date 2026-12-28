@@ -43,6 +43,7 @@ common shared
   build-depends:
     aeson >=2 && <3,
     base >=4.15 && <5,
+    text >=1.2 && <2.2,
 
   ghc-options:
     -O2
@@ -77,7 +78,6 @@ library
     megaparsec >=7 && <10,
     mtl >=2.1 && <3,
     template-haskell >=2.11 && <2.25,
-    text >=1.2 && <2.2,
     vector >=0.11 && <0.14,
 
 executable stache
@@ -91,7 +91,6 @@ executable stache
     gitrev >=1.3 && <1.4,
     optparse-applicative >=0.14 && <0.20,
     stache,
-    text >=0.2 && <2.2,
     yaml >=0.8 && <0.12,
 
   if flag(dev)
@@ -122,7 +121,6 @@ test-suite tests
     stache,
     template-haskell >=2.11 && <2.25,
     temporary >=1.1 && <1.4,
-    text >=1.2 && <2.2,
 
 test-suite mustache-spec
   import: shared
@@ -136,7 +134,6 @@ test-suite mustache-spec
     hspec >=2 && <3,
     megaparsec >=7 && <10,
     stache,
-    text >=1.2 && <2.2,
     yaml >=0.8 && <0.12,
 
 benchmark bench
@@ -159,7 +156,6 @@ benchmark bench
     megaparsec >=7 && <10,
     stache,
     template-haskell >=2.11 && <2.25,
-    text >=1.2 && <2.2,
 
   ghc-options:
     -rtsopts

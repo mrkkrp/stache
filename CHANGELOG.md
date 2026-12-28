@@ -1,4 +1,4 @@
-## Unreleased
+## Stache 2.5.1
 
 * Works with Megaparsec 10. [PR
   137](https://github.com/mrkkrp/stache/pull/137).

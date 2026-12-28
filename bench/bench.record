@@ -17,43 +17,43 @@ compiler ghc 9.14.2
 processor AMD Ryzen AI 9 HX 370 w/ Radeon 890M
 
 # group      allocated  instructions  benchmark
-compile         796880       1077009  compileMustacheFile
-compile          68968         82084  compileMustacheFile failure
-compile        7046832       8331222  compileMustacheText
-compile        2868632       3796987  compileMustacheText failure
+compile         558256        929275  compileMustacheFile
+compile          53392         70824  compileMustacheFile failure
+compile        3758512       6151811  compileMustacheText
+compile        1670632       2895259  compileMustacheText failure
 compile         246432        603457  isMustacheFile
-parser         2535232       3035129  CRLF
-parser          552832       1103026  braces
-parser         1280032       1709161  comment
-parser        14400832      18138234  comprehensive
-parser         1083232       1727606  dotted name
-parser         1333632       1613894  dotted partial
-parser         2974432       3335627  dotted section
-parser          282432        248620  empty lines
-parser         1140832       1478302  escaped variable
-parser         2872832       3327712  implicit iterator
-parser         2300832       2253469  implicit section
-parser         2363232       2834836  inverted section
-parser         2173632       2670443  mismatched section
-parser          869632       1061601  missing delimiters
-parser          737632       1043250  missing key
-parser         4544032       4839026  nested sections
-parser         1239232       1615216  partial
-parser         2363232       2830236  section
-parser         3885632       4443939  set delimiters
-parser         1217632       1654912  spaced variable
-parser         2220032       2731742  standalone comment
-parser         2853632       3057418  standalone partial
-parser        11548032      11826972  standalone sections
-parser         3849632       3931909  standalone set delimiters
-parser         1040032       2070883  text
-parser         1156032       1540979  triple mustache
-parser          999232       1322262  unclosed comment
-parser         5128832       7344196  unclosed section
-parser         1565632       1768663  unclosed set delimiters
-parser         1143232       1502178  unescaped variable
+parser         1431232       2354077  CRLF
+parser          540832       1109321  braces
+parser         1065632       1541394  comment
+parser         7341632      12956146  comprehensive
+parser          576832       1312870  dotted name
+parser          628032       1121236  dotted partial
+parser         1472032       2290431  dotted section
+parser          230432        236718  empty lines
+parser          792832       1270441  escaped variable
+parser         1416832       2317043  implicit iterator
+parser          900832       1334816  implicit section
+parser         1204832       2003524  inverted section
+parser         1176032       1920260  mismatched section
+parser          356032        650057  missing delimiters
+parser          531232        909084  missing key
+parser         2291232       3337782  nested sections
+parser          834432       1376539  partial
+parser         1204832       1998524  section
+parser         1565632       2893893  set delimiters
+parser          808832       1393841  spaced variable
+parser         1693632       2297459  standalone comment
+parser         1446432       2229833  standalone partial
+parser         5479232       8130445  standalone sections
+parser         1794432       2721921  standalone set delimiters
+parser          984832       2196694  text
+parser          797632       1326222  triple mustache
+parser          845632       1172343  unclosed comment
+parser         3288032       5934669  unclosed section
+parser          485632       1005525  unclosed set delimiters
+parser          794432       1292593  unescaped variable
 render          187200        396346  blank sections
-render         1280632       2143885  complex values
+render         1268584       2136576  complex values
 render         5030432       5438751  comprehensive from directory
 render          163200        253114  context precedence
 render          509600        787710  context stack
@@ -64,7 +64,7 @@ render          398400        637903  inverted sections
 render         5279200       7810336  list
 render          229600        296598  missing partial
 render           55200         61349  missing template
-render          366944        647472  missing values
+render          351520        637600  missing values
 render          617600        885142  nested partials
 render          388000        549298  object section
 render          288800        347150  partial
@@ -77,16 +77,16 @@ render          400800        484909  truthy sections
 render          254400        313486  unescaped
 th             8804000      21570171  Key lift
 th             8804000      21570363  Key liftTyped
-th            23579040      55000383  Node lift
-th            23579040      55000864  Node liftTyped
+th            23584320      55012597  Node lift
+th            23584320      55013078  Node liftTyped
 th             4975200      11334965  PName lift
 th             4975200      11335060  PName liftTyped
-th            45764560     108722079  Template lift
-th            45764560     108723134  Template liftTyped
-th             5433344      12311092  compileMustacheText
-th             5597792      12577441  mustache
+th            45769840     108737826  Template lift
+th            45769840     108723134  Template liftTyped
+th             5105040      12095383  compileMustacheText
+th             5269488      12359508  mustache
 type             30752        297129  Eq
-type           2874232       3744711  Exception
+type           1800032       2590393  Exception
 type             60032        201096  IsString
 type                32         20403  NFData Key
 type                32          5903  NFData PName

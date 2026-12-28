@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
@@ -30,6 +31,10 @@ import Text.Megaparsec.Char
 import Text.Megaparsec.Char.Lexer qualified as L
 
 import Text.Mustache.Type
+
+#if !MIN_VERSION_megaparsec(10,0,0)
+import Text.Megaparsec.Char.Lexer (indentLevel)
+#endif
 
 ----------------------------------------------------------------------------
 -- Parser
@@ -148,7 +153,7 @@ pSection suffix f = do
 
 pPartial :: (Pos -> Maybe Pos) -> Parser Node
 pPartial f = do
-  pos <- f <$> L.indentLevel
+  pos <- f <$> indentLevel
   key <- pTag ">"
   let pname = PName $ T.intercalate (T.pack ".") (unKey key)
   return (Partial pname pos)
@@ -276,6 +281,12 @@ lexeme = L.lexeme scn
 symbol :: Text -> Parser Text
 symbol = L.symbol scn
 {-# INLINE symbol #-}
+
+#if MIN_VERSION_megaparsec(10,0,0)
+indentLevel :: Parser Pos
+indentLevel = sourceColumn <$> getSourcePos
+{-# INLINE indentLevel #-}
+#endif
 
 keyToText :: Key -> Text
 keyToText (Key []) = "."

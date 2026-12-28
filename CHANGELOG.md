@@ -1,3 +1,8 @@
+## Unreleased
+
+* Works with Megaparsec 10. [PR
+  137](https://github.com/mrkkrp/stache/pull/137).
+
 ## Stache 2.5.0
 
 * Parsing and rendering retire about half as many instructions and

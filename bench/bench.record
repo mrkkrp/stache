@@ -17,39 +17,39 @@ compiler ghc 9.14.2
 processor AMD Ryzen AI 9 HX 370 w/ Radeon 890M
 
 # group      allocated  instructions  benchmark
-compile         558256        929275  compileMustacheFile
-compile          53392         70824  compileMustacheFile failure
-compile        3758512       6151811  compileMustacheText
-compile        1670632       2895259  compileMustacheText failure
+compile         557376        928540  compileMustacheFile
+compile          53392         70843  compileMustacheFile failure
+compile        3744752       6139029  compileMustacheText
+compile        1670632       2895609  compileMustacheText failure
 compile         246432        603457  isMustacheFile
 parser         1431232       2354077  CRLF
 parser          540832       1109321  braces
 parser         1065632       1541394  comment
-parser         7341632      12956146  comprehensive
-parser          576832       1312870  dotted name
-parser          628032       1121236  dotted partial
-parser         1472032       2290431  dotted section
-parser          230432        236718  empty lines
+parser         7316832      12929752  comprehensive
+parser          567232       1304392  dotted name
+parser          632032       1126519  dotted partial
+parser         1462432       2284633  dotted section
+parser          192032        206957  empty lines
 parser          792832       1270441  escaped variable
-parser         1416832       2317043  implicit iterator
-parser          900832       1334816  implicit section
-parser         1204832       2003524  inverted section
+parser         1407232       2306702  implicit iterator
+parser          891232       1325897  implicit section
+parser         1195232       1998803  inverted section
 parser         1176032       1920260  mismatched section
 parser          356032        650057  missing delimiters
 parser          531232        909084  missing key
-parser         2291232       3337782  nested sections
-parser          834432       1376539  partial
-parser         1204832       1998524  section
-parser         1565632       2893893  set delimiters
+parser         2281632       3332759  nested sections
+parser          838432       1383488  partial
+parser         1195232       1993803  section
+parser         1556032       2884459  set delimiters
 parser          808832       1393841  spaced variable
 parser         1693632       2297459  standalone comment
-parser         1446432       2229833  standalone partial
-parser         5479232       8130445  standalone sections
-parser         1794432       2721921  standalone set delimiters
+parser         1450432       2233958  standalone partial
+parser         5479232       8132846  standalone sections
+parser         1784832       2716054  standalone set delimiters
 parser          984832       2196694  text
 parser          797632       1326222  triple mustache
 parser          845632       1172343  unclosed comment
-parser         3288032       5934669  unclosed section
+parser         3288032       5936071  unclosed section
 parser          485632       1005525  unclosed set delimiters
 parser          794432       1292593  unescaped variable
 render          187200        396346  blank sections
@@ -64,11 +64,11 @@ render          398400        637903  inverted sections
 render         5279200       7810336  list
 render          229600        296598  missing partial
 render           55200         61349  missing template
-render          351520        637600  missing values
+render          351424        637600  missing values
 render          617600        885142  nested partials
 render          388000        549298  object section
 render          288800        347150  partial
-render         3974432       4790737  partial from directory
+render         3974432       4790036  partial from directory
 render          650400       1003198  scalars
 render          640800        882888  standalone partial
 render         1294400       1600908  standalone sections
@@ -83,8 +83,8 @@ th             4975200      11334965  PName lift
 th             4975200      11335060  PName liftTyped
 th            45769840     108737826  Template lift
 th            45769840     108723134  Template liftTyped
-th             5105040      12095383  compileMustacheText
-th             5269488      12359508  mustache
+th             5103664      12093429  compileMustacheText
+th             5268112      12358101  mustache
 type             30752        297129  Eq
 type           1800032       2590393  Exception
 type             60032        201096  IsString

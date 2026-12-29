@@ -6,18 +6,19 @@ module Main (main) where
 import Data.Aeson (Value (..))
 import Data.Aeson qualified as Aeson
 import Data.Aeson.KeyMap qualified as Aeson.KeyMap
-import Data.List (foldl')
+import Data.List (foldl', intercalate)
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.List.NonEmpty qualified as NE
 import Data.Semigroup (sconcat)
 import Data.Text.Lazy.IO qualified as T
 import Data.Version (showVersion)
-import Data.Yaml qualified as Yaml
 import Development.GitRev
 import Options.Applicative
 import System.Exit (exitFailure)
 import System.FilePath (takeExtension)
 import System.IO (hPutStrLn, stderr)
+import Yamlet qualified
+import Yamlet.Aeson ()
 
 import Paths_stache (version)
 import Text.Mustache
@@ -110,9 +111,9 @@ loadContext :: FilePath -> IO Value
 loadContext file = do
   let readYaml =
         either
-          (Left . Yaml.prettyPrintParseException)
+          (Left . intercalate "\n" . fmap (Yamlet.prettyError file) . NE.toList)
           Right
-          <$> Yaml.decodeFileEither file
+          <$> Yamlet.decodeFile file
   econtext <- case takeExtension file of
     ".yml" -> readYaml
     ".yaml" -> readYaml

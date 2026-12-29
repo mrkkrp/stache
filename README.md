@@ -72,6 +72,57 @@ helpful:
 * The specification: https://github.com/mustache/spec
 * Stack Builders Stache tutorial: https://www.stackbuilders.com/tutorials/haskell/mustache-templates/
 
+## Compared to `mustache`
+
+[`mustache`](https://hackage.haskell.org/package/mustache) is the other
+Haskell implementation of Mustache. It parses templates with Parsec, whereas
+`stache` uses Megaparsec, and the difference shows in two places.
+
+The first is error messages. Megaparsec reports the line and the column of a
+mistake, quotes the offending line, and says what it found and what it
+expected instead. Here is what `stache` says about a page template whose
+closing tag on line 30 is misspelled:
+
+```
+30:10:
+   |
+30 |       {{/coments}}
+   |          ^^^^^^^^
+unexpected "coments}"
+expecting "comments"
+```
+
+`mustache` points past the mistake and describes it in terms of its internal
+representation:
+
+```
+"page" (line 31, column 1):
+Expected closing sequence for "NamedData ["coments"]" got "NamedData ["comments"]".
+```
+
+It also accepts some templates that are not valid, such as `{{name.}}`,
+which `stache` rejects.
+
+The second is performance. Megaparsec takes a run of plain text in one go,
+whereas Parsec reads it one character at a time, so `stache` compiles
+templates 1.6–1.8 times as fast as `mustache` and allocates less than half
+as much memory doing so. Its renderer is about twice as fast as well:
+
+| | `stache` | `mustache` |
+|---|---:|---:|
+| Compiling a page of 1.6 KB | 57 μs | 92 μs |
+| Compiling a page of 32 KB | 1.49 ms | 2.69 ms |
+| Rendering the page with 10 articles | 17.6 μs | 31.6 μs |
+| Rendering the page with 100 articles | 171 μs | 373 μs |
+
+*`stache` 2.5.1 and `mustache` 2.4.3.1, measured with tasty-bench and GHC
+9.14.2, with every package compiled with `-O2`. Both render the same output,
+and `mustache` renders from its own `Value`, converted from the Aeson one
+beforehand.*
+
+What `mustache` has and `stache` does not is lambdas, which `stache` leaves
+out on purpose, as explained above.
+
 ## License
 
 Copyright © 2016–present Mark Karpov

@@ -3,6 +3,7 @@
 
 module Main (main) where
 
+import Control.Exception (IOException, displayException, handle)
 import Data.Aeson (Value (..))
 import Data.Aeson qualified as Aeson
 import Data.Aeson.KeyMap qualified as Aeson.KeyMap
@@ -114,7 +115,7 @@ loadContext file = do
           (Left . intercalate "\n" . fmap (Yamlet.prettyError file) . NE.toList)
           Right
           <$> Yamlet.decodeFile file
-  econtext <- case takeExtension file of
+  econtext <- handle readFailure $ case takeExtension file of
     ".yml" -> readYaml
     ".yaml" -> readYaml
     _ -> Aeson.eitherDecodeFileStrict file
@@ -122,6 +123,9 @@ loadContext file = do
     Left err -> spitErrorAndDie err
     Right v@(Aeson.Object _) -> return v
     Right _ -> spitErrorAndDie "context file should contain an object"
+  where
+    readFailure :: IOException -> IO (Either String Value)
+    readFailure = return . Left . displayException
 
 mergeContexts :: Value -> Value -> Value
 mergeContexts (Aeson.Object m0) (Aeson.Object m1) =

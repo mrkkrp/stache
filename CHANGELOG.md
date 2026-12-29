@@ -1,3 +1,13 @@
+## Unreleased
+
+* The `stache` executable reads YAML context files with
+  [`yamlet`](https://hackage.haskell.org/package/yamlet) instead of `yaml`,
+  so they follow YAML 1.2: `yes`, `no`, `on`, and `off` are strings, and
+  `<<` is an ordinary key rather than a merge key. A duplicate key and a
+  number with an exponent beyond 1000 are now errors, and an error gives the
+  line and the column with an excerpt of the file. [PR
+  138](https://github.com/mrkkrp/stache/pull/138).
+
 ## Stache 2.5.1
 
 * Works with Megaparsec 10. [PR

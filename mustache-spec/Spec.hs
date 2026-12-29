@@ -5,17 +5,26 @@
 module Main (main) where
 
 import Control.Monad
-import Data.Aeson
+import Data.Aeson (Value)
 import Data.ByteString (ByteString)
 import Data.FileEmbed (embedFile)
+import Data.List.NonEmpty qualified as NE
 import Data.Map (Map, (!))
 import Data.Map qualified as M
 import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Text.Lazy qualified as TL
-import Data.Yaml
 import Test.Hspec
 import Text.Megaparsec
+import Yamlet
+  ( FromYaml (..),
+    decode,
+    parseField,
+    parseFieldDefault,
+    prettyError,
+    withMapping,
+  )
+import Yamlet.Aeson ()
 
 import Text.Mustache
 import Text.Mustache.Parser
@@ -28,10 +37,10 @@ data SpecFile = SpecFile
     specTests :: [Test]
   }
 
-instance FromJSON SpecFile where
-  parseJSON = withObject "Mustache spec file" $ \o -> do
-    specOverview <- o .: "overview"
-    specTests <- o .: "tests"
+instance FromYaml SpecFile where
+  parseYaml = withMapping $ \o -> do
+    specOverview <- parseField o "overview"
+    specTests <- parseField o "tests"
     return SpecFile{..}
 
 -- | Representation of a single test.
@@ -44,14 +53,14 @@ data Test = Test
     testPartials :: Map Text Text
   }
 
-instance FromJSON Test where
-  parseJSON = withObject "Test" $ \o -> do
-    testName <- o .: "name"
-    testDesc <- o .: "desc"
-    testData <- o .: "data"
-    testTemplate <- o .: "template"
-    testExpected <- o .: "expected"
-    testPartials <- o .:? "partials" .!= M.empty
+instance FromYaml Test where
+  parseYaml = withMapping $ \o -> do
+    testName <- parseField o "name"
+    testDesc <- parseField o "desc"
+    testData <- parseField o "data"
+    testTemplate <- parseField o "template"
+    testExpected <- parseField o "expected"
+    testPartials <- parseFieldDefault o "partials" M.empty
     return Test{..}
 
 main :: IO ()
@@ -69,10 +78,10 @@ spec = do
 specData :: String -> ByteString -> Spec
 specData aspect bytes = describe aspect $ do
   let handleError = expectationFailure . errorBundlePretty
-  case decodeEither' bytes of
-    Left err ->
+  case decode bytes of
+    Left errs ->
       it "should load YAML specs first" $
-        expectationFailure (prettyPrintParseException err)
+        expectationFailure (unlines (prettyError aspect <$> NE.toList errs))
     Right SpecFile{..} ->
       forM_ specTests $ \Test{..} ->
         it (testName ++ ": " ++ testDesc) $

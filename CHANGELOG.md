@@ -1,4 +1,4 @@
-## Unreleased
+## Stache 2.6.0
 
 * The `stache` executable reads YAML context files with
   [`yamlet`](https://hackage.haskell.org/package/yamlet) instead of `yaml`,

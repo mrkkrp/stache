@@ -8,6 +8,10 @@
   line and the column with an excerpt of the file. [PR
   138](https://github.com/mrkkrp/stache/pull/138).
 
+* The `stache` executable reports a context file that it cannot read, e.g.
+  one that does not exist, instead of failing with an uncaught exception.
+  [PR 138](https://github.com/mrkkrp/stache/pull/138).
+
 ## Stache 2.5.1
 
 * Works with Megaparsec 10. [PR
